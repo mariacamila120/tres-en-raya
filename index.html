@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic-Tac-Toe: Estrellas vs Corazones</title>
+    <link rel="shortcut icon" href="imagenes/icons8-fisgón-100.png" type="image/x-icon">
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #fff0f5;
+            --primary-color: #ffb6c1;
+            --secondary-color: #ff69b4;
+            --text-color: #555555;
+            --box-bg: #ffffff;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        h1 {
+            color: #ff1493;
+            font-size: 2.2rem;
+            margin-bottom: 5px;
+            text-shadow: 2px 2px 4px rgba(255, 182, 193, 0.6);
+        }
+
+        p {
+            font-size: 1.1rem;
+            margin-top: 0;
+        }
+
+        .container {
+            background-color: var(--box-bg);
+            padding: 25px 35px;
+            border-radius: 25px;
+            box-shadow: 0 10px 25px rgba(255, 182, 193, 0.4);
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            border: 3px dashed var(--primary-color);
+        }
+
+        .menu-seccion {
+            margin: 20px 0;
+        }
+
+        .input-cute {
+            width: 80%;
+            padding: 10px 15px;
+            margin: 5px 0 15px 0;
+            border: 2px solid var(--primary-color);
+            border-radius: 20px;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 1rem;
+            text-align: center;
+            outline: none;
+            color: var(--text-color);
+            background-color: #fff8dc;
+        }
+
+        .input-cute:focus {
+            border-color: var(--secondary-color);
+        }
+
+        .avatar-selection {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .avatar-option {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: 0.2s;
+            background-color: #fff8dc;
+        }
+
+        .avatar-option:hover {
+            transform: scale(1.1);
+        }
+
+        .selected-avatar {
+            border: 3px solid #ff1493;
+            box-shadow: 0 0 8px rgba(255, 20, 147, 0.5);
+        }
+
+        .btn-cute {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            margin: 8px auto;
+            border-radius: 20px;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            display: block;
+            width: 100%;
+        }
+
+        .btn-cute:hover {
+            background-color: var(--secondary-color);
+            transform: scale(1.05);
+        }
+
+        .tablero {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 20px auto;
+            max-width: 270px;
+        }
+
+        .celda {
+            width: 80px;
+            height: 80px;
+            background-color: #fff8dc;
+            border: 2px solid #ffb6c1;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .celda:hover {
+            background-color: #fffacd;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        #turno-info {
+            font-weight: bold;
+            color: #ff69b4;
+            margin-bottom: 15px;
+        }
+
+        #pantalla-ganador {
+            margin-top: 15px;
+        }
+
+        .snoopy-img {
+            width: 150px;
+            height: auto;
+            border-radius: 15px;
+            margin-top: 10px;
+            animation: bounce 1s infinite alternate;
+        }
+
+        @keyframes bounce {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-10px); }
+        }
+
+        .mensaje-victoria {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #ff1493;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>✨ Tic-Tac-Toe 💖</h1>
+        <p>¡Duelo!</p>
+
+        <!-- Pantalla de Configuración de Nombres y Avatares -->
+        <div id="menu-nombre" class="menu-seccion">
+            <p><strong>Configura los Jugadores</strong></p>
+            
+            <!-- Usuario 1 -->
+            <label for="input-nombre1" style="font-size: 0.9rem; color: #ff1493;">💖 Jugador 1 (Corazones):</label>
+            <input type="text" id="input-nombre1" class="input-cute" placeholder="Nombre Jugador 1..." maxlength="15" value="Jugador 1">
+            <div class="avatar-selection" id="avatars1">
+                <img src="imagenes/icons8-viuda-negra-100.png" class="avatar-option selected-avatar" onclick="seleccionarAvatar(1, this, 'https://api.dicebear.com/7.x/bottts/svg?seed=Ana')">
+                <img src="imagenes/icons8-hawkeye-100.png" class="avatar-option" onclick="seleccionarAvatar(1, this, 'https://api.dicebear.com/7.x/bottts/svg?seed=Carlos')">
+                <img src="imagenes/icons8-magneto-100.png" class="avatar-option" onclick="seleccionarAvatar(1, this, 'https://api.dicebear.com/7.x/bottts/svg?seed=Lucia')">
+            </div>
+
+            <!-- Usuario 2 -->
+            <label for="input-nombre2" style="font-size: 0.9rem; color: #ff69b4;">⭐ Jugador 2 / Máquina:</label>
+            <input type="text" id="input-nombre2" class="input-cute" placeholder="Nombre Jugador 2..." maxlength="15" value="Jugador 2">
+            <div class="avatar-selection" id="avatars2">
+                <img src="imagenes/icons8-consorcio-inactivo-100.png" class="avatar-option selected-avatar" onclick="seleccionarAvatar(2, this, 'https://api.dicebear.com/7.x/bottts/svg?seed=Luis')">
+                <img src="imagenes/icons8-groot-100.png" class="avatar-option" onclick="seleccionarAvatar(2, this, 'https://api.dicebear.com/7.x/bottts/svg?seed=Sofia')">
+                <img src="imagenes/icons8-tormenta-marvel-100.png" class="avatar-option" onclick="seleccionarAvatar(2, this, 'https://api.dicebear.com/7.x/bottts/svg?seed=Pedro')">
+            </div>
+
+            <button class="btn-cute" onclick="guardarNombresYAvatares()">✨ Continuar 💖</button>
+        </div>
+
+        <!-- Menú Principal: Modo de Juego -->
+        <div id="menu-modo" class="menu-seccion hidden">
+            <p id="saludo-jugador">¡Hola!</p>
+            <p>Elige cómo quieres jugar:</p>
+            <button class="btn-cute" onclick="mostrarMenuDificultad()">👤 Usuario vs 🤖 Máquina</button>
+            <button class="btn-cute" onclick="iniciarJuego('pvp')">👤 Usuario vs 👤 Usuario</button>
+            <button class="btn-cute" onclick="volverMenuNombre()" style="background-color: #dcdcdc; color: #555;">🔙 Cambiar Nombres</button>
+        </div>
+
+        <!-- Submenú: Selección de Dificultad -->
+        <div id="menu-dificultad" class="menu-seccion hidden">
+            <p>Elige la dificultad:</p>
+            <button class="btn-cute" onclick="iniciarJuego('maquina', 'facil')">🌱 Fácil</button>
+            <button class="btn-cute" onclick="iniciarJuego('maquina', 'medio')">⭐ Media</button>
+            <button class="btn-cute" onclick="iniciarJuego('maquina', 'dificil')">🔥 Difícil (Imbatible)</button>
+            <button class="btn-cute" onclick="volverMenuPrincipal()" style="background-color: #dcdcdc; color: #555;">🔙 Volver</button>
+        </div>
+
+        <!-- Pantalla del Juego -->
+        <div id="pantalla-juego" class="hidden">
+            <div id="turno-info">Turno de: 💖</div>
+            <div class="tablero" id="tablero">
+                <div class="celda" onclick="realizarJugada(0)"></div>
+                <div class="celda" onclick="realizarJugada(1)"></div>
+                <div class="celda" onclick="realizarJugada(2)"></div>
+                <div class="celda" onclick="realizarJugada(3)"></div>
+                <div class="celda" onclick="realizarJugada(4)"></div>
+                <div class="celda" onclick="realizarJugada(5)"></div>
+                <div class="celda" onclick="realizarJugada(6)"></div>
+                <div class="celda" onclick="realizarJugada(7)"></div>
+                <div class="celda" onclick="realizarJugada(8)"></div>
+            </div>
+            <button class="btn-cute" onclick="reiniciarJuego()" style="margin-top: 10px;">🔄 Reiniciar</button>
+        </div>
+
+        <!-- Pantalla de Ganador -->
+        <div id="pantalla-ganador" class="hidden">
+            <div class="mensaje-victoria" id="texto-ganador">¡Felicidades!</div>
+            <img src="imagenes/congrats-44.gif" alt="Snoopy Feliz" class="snoopy-img">
+            <br>
+            <button class="btn-cute" onclick="volverMenuPrincipal()" style="margin-top: 15px;">🏠 Volver al Menú</button>
+        </div>
+    </div>
+
+    <script>
+        let nombreUsuario1 = 'Jugador 1';
+        let nombreUsuario2 = 'Jugador 2';
+        let avatarU1 = "https://api.dicebear.com/7.x/bottts/svg?seed=Ana";
+        let avatarU2 = "https://api.dicebear.com/7.x/bottts/svg?seed=Luis";
+        
+        let modoJuego = '';
+        let dificultad = 'dificil';
+        let turno = '💖'; 
+        let tablero = ['', '', '', '', '', '', '', '', ''];
+        let juegoActivo = false;
+
+        const combinacionesGanadoras = [
+            [0,1,2], [3,4,5], [6,7,8], 
+            [0,3,6], [1,4,7], [2,5,8], 
+            [0,4,8], [2,4,6]            
+        ];
+
+        function seleccionarAvatar(usuario, elementoImg, urlAvatar) {
+            const contenedorId = usuario === 1 ? 'avatars1' : 'avatars2';
+            const contenedor = document.getElementById(contenedorId);
+            const avatares = contenedor.getElementsByClassName('avatar-option');
+            
+            for (let img of avatares) {
+                img.classList.remove('selected-avatar');
+            }
+            elementoImg.classList.add('selected-avatar');
+
+            if (usuario === 1) {
+                avatarU1 = urlAvatar;
+            } else {
+                avatarU2 = urlAvatar;
+            }
+        }
+
+        function guardarNombresYAvatares() {
+            const input1 = document.getElementById('input-nombre1').value.trim();
+            const input2 = document.getElementById('input-nombre2').value.trim();
+
+            if (input1 !== '') nombreUsuario1 = input1;
+            if (input2 !== '') nombreUsuario2 = input2;
+
+            document.getElementById('saludo-jugador').innerHTML = `¡Hola, ${nombreUsuario1} y ${nombreUsuario2}! ✨`;
+            document.getElementById('menu-nombre').classList.add('hidden');
+            document.getElementById('menu-modo').classList.remove('hidden');
+        }
+
+        function volverMenuNombre() {
+            document.getElementById('menu-modo').classList.add('hidden');
+            document.getElementById('menu-nombre').classList.remove('hidden');
+        }
+
+        function mostrarMenuDificultad() {
+            document.getElementById('menu-modo').classList.add('hidden');
+            document.getElementById('menu-dificultad').classList.remove('hidden');
+        }
+
+        function volverMenuPrincipal() {
+            document.getElementById('menu-dificultad').classList.add('hidden');
+            document.getElementById('pantalla-ganador').classList.add('hidden');
+            document.getElementById('pantalla-juego').classList.add('hidden');
+            document.getElementById('menu-modo').classList.remove('hidden');
+        }
+
+        function iniciarJuego(modo, dif = 'dificil') {
+            modoJuego = modo;
+            dificultad = dif;
+            
+            if (modo === 'maquina') {
+                nombreUsuario2 = 'Máquina (Snoopy)';
+            } else {
+                nombreUsuario2 = document.getElementById('input-nombre2').value.trim() || 'Jugador 2';
+            }
+
+            document.getElementById('menu-modo').classList.add('hidden');
+            document.getElementById('menu-dificultad').classList.add('hidden');
+            document.getElementById('pantalla-juego').classList.remove('hidden');
+            reiniciarJuego();
+        }
+
+        function realizarJugada(indice) {
+            if (!juegoActivo || tablero[indice] !== '') return;
+
+            tablero[indice] = turno;
+            actualizarTableroVisual();
+
+            if (verificarGanador(turno, tablero)) {
+                terminarJuego(false);
+                return;
+            }
+
+            if (tablero.every(celda => celda !== '')) {
+                terminarJuego(true); 
+                return;
+            }
+
+            turno = (turno === '💖') ? '⭐' : '💖';
+            actualizarTextoTurno();
+
+            if (modoJuego === 'maquina' && turno === '⭐' && juegoActivo) {
+                setTimeout(turnoMaquina, 400);
+            }
+        }
+
+        function actualizarTextoTurno() {
+            let nombreTurno = (turno === '💖') ? nombreUsuario1 : nombreUsuario2;
+            document.getElementById('turno-info').innerHTML = `Turno de: ${nombreTurno} (${turno})`;
+        }
+
+        function verificarGanador(jugador, tableroActual) {
+            return combinacionesGanadoras.some(combinacion => {
+                return combinacion.every(indice => tableroActual[indice] === jugador);
+            });
+        }
+
+        function turnoMaquina() {
+            let movimiento;
+            if (dificultad === 'facil') {
+                movimiento = obtenerMovimientoFacil();
+            } else if (dificultad === 'medio') {
+                movimiento = obtenerMovimientoMedio();
+            } else {
+                movimiento = obtenerMovimientoMinimax();
+            }
+
+            if (movimiento !== undefined) {
+                realizarJugada(movimiento);
+            }
+        }
+
+        function obtenerMovimientoFacil() {
+            let vacios = tablero.map((val, idx) => val === '' ? idx : null).filter(val => val !== null);
+            return vacios[Math.floor(Math.random() * vacios.length)];
+        }
+
+        function obtenerMovimientoMedio() {
+            for (let i = 0; i < tablero.length; i++) {
+                if (tablero[i] === '') {
+                    tablero[i] = '⭐';
+                    if (verificarGanador('⭐', tablero)) {
+                        tablero[i] = '';
+                        return i;
+                    }
+                    tablero[i] = '';
+                }
+            }
+            for (let i = 0; i < tablero.length; i++) {
+                if (tablero[i] === '') {
+                    tablero[i] = '💖';
+                    if (verificarGanador('💖', tablero)) {
+                        tablero[i] = '';
+                        return i;
+                    }
+                    tablero[i] = '';
+                }
+            }
+            return obtenerMovimientoFacil();
+        }
+
+        function obtenerMovimientoMinimax() {
+            let mejorPuntaje = -Infinity;
+            let mejorMovimiento;
+
+            for (let i = 0; i < tablero.length; i++) {
+                if (tablero[i] === '') {
+                    tablero[i] = '⭐';
+                    let puntaje = minimax(tablero, 0, false);
+                    tablero[i] = '';
+                    if (puntaje > mejorPuntaje) {
+                        mejorPuntaje = puntaje;
+                        mejorMovimiento = i;
+                    }
+                }
+            }
+            return mejorMovimiento;
+        }
+
+        function minimax(tableroActual, profundidad, esMaximizando) {
+            if (verificarGanador('⭐', tableroActual)) return 10 - profundidad;
+            if (verificarGanador('💖', tableroActual)) return profundidad - 10;
+            if (tableroActual.every(celda => celda !== '')) return 0;
+
+            if (esMaximizando) {
+                let mejorPuntaje = -Infinity;
+                for (let i = 0; i < tableroActual.length; i++) {
+                    if (tableroActual[i] === '') {
+                        tableroActual[i] = '⭐';
+                        let puntaje = minimax(tableroActual, profundidad + 1, false);
+                        tableroActual[i] = '';
+                        mejorPuntaje = Math.max(puntaje, mejorPuntaje);
+                    }
+                }
+                return mejorPuntaje;
+            } else {
+                let mejorPuntaje = Infinity;
+                for (let i = 0; i < tableroActual.length; i++) {
+                    if (tableroActual[i] === '') {
+                        tableroActual[i] = '💖';
+                        let puntaje = minimax(tableroActual, profundidad + 1, true);
+                        tableroActual[i] = '';
+                        mejorPuntaje = Math.min(puntaje, mejorPuntaje);
+                    }
+                }
+                return mejorPuntaje;
+            }
+        }
+
+        function actualizarTableroVisual() {
+            const celdas = document.querySelectorAll('.celda');
+            tablero.forEach((valor, idx) => {
+                celdas[idx].innerText = valor;
+            });
+        }
+
+        function terminarJuego(empate) {
+            juegoActivo = false;
+            document.getElementById('pantalla-juego').classList.add('hidden');
+            document.getElementById('pantalla-ganador').classList.remove('hidden');
+
+            const textoGanador = document.getElementById('texto-ganador');
+            if (empate) {
+                textoGanador.innerText = "¡Empate! 🤝";
+            } else {
+                let ganadorNombre = (turno === '💖') ? nombreUsuario1 : nombreUsuario2;
+                textoGanador.innerText = `¡El ganador es ${ganadorNombre} (${turno})! 🎉`;
+            }
+        }
+
+        function reiniciarJuego() {
+            tablero = ['', '', '', '', '', '', '', '', ''];
+            juegoActivo = true;
+            turno = '💖';
+            actualizarTextoTurno();
+            actualizarTableroVisual();
+            document.getElementById('pantalla-ganador').classList.add('hidden');
+            document.getElementById('pantalla-juego').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
