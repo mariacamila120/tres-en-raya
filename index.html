@@ -188,14 +188,14 @@
         <h1>✨ Tic-Tac-Toe 💖</h1>
         <p>¡Duelo!</p>
 
-        <!-- Menú Principal: Modo de Juego (Ahora es lo primero en salir) -->
+        <!-- Menú Principal: Paso 1 (Modo de Juego) -->
         <div id="menu-modo" class="menu-seccion">
-            <p><strong>Elige cómo quieres jugar:</strong></p>
+            <p><strong>Elige contra quién vas a jugar:</strong></p>
             <button class="btn-cute" onclick="seleccionarModo('maquina')">👤 Usuario vs 🤖 Máquina</button>
             <button class="btn-cute" onclick="seleccionarModo('pvp')">👤 Usuario vs 👤 Usuario</button>
         </div>
 
-        <!-- Submenú: Selección de Dificultad (Solo si es contra la Máquina) -->
+        <!-- Submenú: Selección de Dificultad (Solo para Máquina) -->
         <div id="menu-dificultad" class="menu-seccion hidden">
             <p>Elige la dificultad:</p>
             <button class="btn-cute" onclick="irAConfiguracion('facil')">🌱 Fácil</button>
@@ -204,12 +204,12 @@
             <button class="btn-cute" onclick="volverMenuModo()" style="background-color: #dcdcdc; color: #555;">🔙 Volver</button>
         </div>
 
-        <!-- Pantalla de Configuración de Nombres y Avatares -->
+        <!-- Pantalla de Configuración de Nombres y Avatares (Paso 2) -->
         <div id="menu-nombre" class="menu-seccion hidden">
             <p><strong>Configura los Jugadores</strong></p>
             
-            <!-- Usuario 1 -->
-            <label for="input-nombre1" style="font-size: 0.9rem; color: #ff1493;">💖 Jugador 1 (Corazones):</label>
+            <!-- Usuario 1 (Siempre visible) -->
+            <label for="input-nombre1" style="font-size: 0.9rem; color: #ff1493;" id="label-jugador1">💖 Jugador 1 (Corazones):</label>
             <input type="text" id="input-nombre1" class="input-cute" placeholder="Tu nombre..." maxlength="15" value="Jugador 1">
             <div class="avatar-selection" id="avatars1">
                 <img src="imagenes/icons8-viuda-negra-100.png" class="avatar-option selected-avatar" onclick="seleccionarAvatar(1, this, 'https://api.dicebear.com/7.x/bottts/svg?seed=Ana')">
@@ -217,9 +217,9 @@
                 <img src="imagenes/icons8-magneto-100.png" class="avatar-option" onclick="seleccionarAvatar(1, this, 'https://api.dicebear.com/7.x/bottts/svg?seed=Lucia')">
             </div>
 
-            <!-- Usuario 2 (Oculto o visible según el modo) -->
+            <!-- Usuario 2 (Solo visible en modo PvP) -->
             <div id="bloque-jugador2">
-                <label for="input-nombre2" style="font-size: 0.9rem; color: #ff69b4;">⭐ Jugador 2:</label>
+                <label for="input-nombre2" style="font-size: 0.9rem; color: #ff69b4;">⭐ Jugador 2 (Estrellas):</label>
                 <input type="text" id="input-nombre2" class="input-cute" placeholder="Nombre Jugador 2..." maxlength="15" value="Jugador 2">
                 <div class="avatar-selection" id="avatars2">
                     <img src="imagenes/icons8-consorcio-inactivo-100.png" class="avatar-option selected-avatar" onclick="seleccionarAvatar(2, this, 'https://api.dicebear.com/7.x/bottts/svg?seed=Luis')">
@@ -301,7 +301,6 @@
             if (modo === 'maquina') {
                 document.getElementById('menu-dificultad').classList.remove('hidden');
             } else {
-                // PvP directo a configuración de nombres
                 irAConfiguracion('dificil');
             }
         }
@@ -313,11 +312,15 @@
             document.getElementById('menu-nombre').classList.remove('hidden');
 
             const bloqueJ2 = document.getElementById('bloque-jugador2');
+            const labelJ1 = document.getElementById('label-jugador1');
+
             if (modoJuego === 'maquina') {
                 bloqueJ2.classList.add('hidden');
+                labelJ1.innerText = "💖 Tu Nombre:";
                 nombreUsuario2 = 'Máquina (Snoopy)';
             } else {
                 bloqueJ2.classList.remove('hidden');
+                labelJ1.innerText = "💖 Jugador 1 (Corazones):";
             }
         }
 
