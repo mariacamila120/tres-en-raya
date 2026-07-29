@@ -188,14 +188,14 @@
         <h1>✨ Tic-Tac-Toe 💖</h1>
         <p>¡Duelo!</p>
 
-        <!-- 1. LO PRIMERO QUE SE VE: Menú para escoger contra quién vas a jugar -->
+        <!-- 1. Menú para escoger contra quién vas a jugar -->
         <div id="menu-modo" class="menu-seccion">
             <p><strong>Elige contra quién vas a jugar:</strong></p>
             <button class="btn-cute" onclick="seleccionarModo('maquina')">👤 Usuario vs 🤖 Máquina</button>
             <button class="btn-cute" onclick="seleccionarModo('pvp')">👤 Usuario vs 👤 Usuario</button>
         </div>
 
-        <!-- 2. Submenú de Dificultad (Si escoge Máquina) -->
+        <!-- 2. Submenú de Dificultad -->
         <div id="menu-dificultad" class="menu-seccion hidden">
             <p>Elige la dificultad:</p>
             <button class="btn-cute" onclick="irAConfiguracion('facil')">🌱 Fácil</button>
@@ -204,11 +204,10 @@
             <button class="btn-cute" onclick="volverMenuModo()" style="background-color: #dcdcdc; color: #555;">🔙 Volver</button>
         </div>
 
-        <!-- 3. LO SEGUNDO QUE SE VE (después de elegir el modo): Nombres de Jugador 1 y Jugador 2 -->
+        <!-- 3. Nombres de Jugador 1 y Jugador 2 -->
         <div id="menu-nombre" class="menu-seccion hidden">
             <p><strong>Configura los Jugadores</strong></p>
             
-            <!-- Nombre Jugador 1 -->
             <label for="input-nombre1" style="font-size: 0.9rem; color: #ff1493;" id="label-jugador1">💖 Jugador 1 (Corazones):</label>
             <input type="text" id="input-nombre1" class="input-cute" placeholder="Tu nombre..." maxlength="15" value="Jugador 1">
             <div class="avatar-selection" id="avatars1">
@@ -217,7 +216,6 @@
                 <img src="imagenes/icons8-magneto-100.png" class="avatar-option" onclick="seleccionarAvatar(1, this, 'https://api.dicebear.com/7.x/bottts/svg?seed=Lucia')">
             </div>
 
-            <!-- Nombre Jugador 2 (Solo se muestra en PvP) -->
             <div id="bloque-jugador2">
                 <label for="input-nombre2" style="font-size: 0.9rem; color: #ff69b4;">⭐ Jugador 2 (Estrellas):</label>
                 <input type="text" id="input-nombre2" class="input-cute" placeholder="Nombre Jugador 2..." maxlength="15" value="Jugador 2">
@@ -250,10 +248,11 @@
             <button class="btn-cute" onclick="volverMenuModo()" style="background-color: #dcdcdc; color: #555; margin-top: 5px;">🏠 Cambiar Modo</button>
         </div>
 
-        <!-- Pantalla de Ganador -->
+        <!-- Pantalla de Resultados (Ganador o Empate) -->
         <div id="pantalla-ganador" class="hidden">
             <div class="mensaje-victoria" id="texto-ganador">¡Felicidades!</div>
-            <img src="imagenes/congrats-44.gif" alt="Snoopy Feliz" class="snoopy-img">
+            <!-- Imagen o GIF dinámico que cambia según el resultado -->
+            <img id="imagen-resultado" src="imagenes/congrats-44.gif" alt="Resultado del Juego" class="snoopy-img">
             <br>
             <button class="btn-cute" onclick="volverMenuModo()" style="margin-top: 15px;">🏠 Volver al Menú</button>
         </div>
@@ -486,11 +485,17 @@
             document.getElementById('pantalla-ganador').classList.remove('hidden');
 
             const textoGanador = document.getElementById('texto-ganador');
+            const imagenResultado = document.getElementById('imagen-resultado');
+
             if (empate) {
                 textoGanador.innerText = "¡Empate! 🤝";
+                // GIF que se mostrará cuando sea EMPATE (puedes cambiar el nombre del archivo por el que prefieras)
+                imagenResultado.src = "https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExMnA4bmQzZjRubXVud20zd3ZjdThyYmZ6MDYzaHNwMXZ6bzN1dGRyNCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/8jCttxIUetwaad5hy3/giphy.gif"; 
             } else {
                 let ganadorNombre = (turno === '💖') ? nombreUsuario1 : nombreUsuario2;
                 textoGanador.innerText = `¡El ganador es ${ganadorNombre} (${turno})! 🎉`;
+                // GIF que se mostrará cuando alguien GANE (mantuvimos el de felicitaciones o pon el que quieras)
+                imagenResultado.src = "imagenes/congrats-44.gif"; 
             }
         }
 
